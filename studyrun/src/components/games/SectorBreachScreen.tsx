@@ -14,6 +14,7 @@ export function SectorBreachScreen() {
   const [attempt, setAttempt] = useState(0);
   const [mode, setMode] = useState<"campaign" | "tdm" | "zombies" | null>(null);
   const [tdmWeapon, setTdmWeapon] = useState<number | null>(null);
+  const [tdmCutsceneDone, setTdmCutsceneDone] = useState(false);
 
   if (!noteSetId || !detail) {
     return (
@@ -106,6 +107,33 @@ export function SectorBreachScreen() {
     );
   }
 
+  // TDM intro cutscene — plays once after loadout, before the match. Skippable,
+  // and self-dismisses if the video can't load so it never blocks the game.
+  if (mode === "tdm" && !tdmCutsceneDone) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-black">
+          <video
+            src="/assets/sector-breach/cutscene_tdm.mp4"
+            autoPlay
+            muted
+            playsInline
+            className="w-full"
+            onEnded={() => setTdmCutsceneDone(true)}
+            onError={() => setTdmCutsceneDone(true)}
+          />
+          <button
+            onClick={() => setTdmCutsceneDone(true)}
+            className="absolute bottom-3 right-3 rounded-full border border-slate-500 bg-slate-950/80 px-4 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400 hover:text-amber-300"
+          >
+            Skip ▸
+          </button>
+        </div>
+        <p className="mt-3 text-center text-xs text-slate-500">Deploying to the arena...</p>
+      </div>
+    );
+  }
+
   return (
     <SectorBreachPlay
       key={attempt}
@@ -118,6 +146,7 @@ export function SectorBreachScreen() {
         setDetail(null);
         setMode(null);
         setTdmWeapon(null);
+        setTdmCutsceneDone(false);
       }}
     />
   );
